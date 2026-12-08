@@ -1,8 +1,7 @@
 // resolve.mjs — يحوّل أي لينك فيلم لمصدر يقدر المتصفح يشغّله.
 // ده الجزء اللي بيفك لينكات تليجرام ودرايف ويوتيوب.
 
-import { safeFetchText, isPrivateIp } from './safefetch.mjs';
-import net from 'node:net';
+import { safeFetchText, isPrivateIp, isIp } from './safefetch.mjs';
 
 const MAX_INPUT = 2048;
 
@@ -46,11 +45,11 @@ export function classify(input, opts = {}) {
   // اللينك ده بيتحمّل في متصفح كل اللي في الغرفة، فلو سِيب مفتوح يقدر يخلي
   // متصفحهم يضرب راوتر البيت أو خدمة داخلية.
   const bareHost = u.hostname.replace(/^\[|\]$/g, '').toLowerCase();
-  const isIp = net.isIP(bareHost) !== 0;
+  const hostIsIp = isIp(bareHost);
   const selfHost = opts.allowHosts && opts.allowHosts.has(u.host.toLowerCase());
   if (
     !selfHost &&
-    (isIp && isPrivateIp(bareHost) ||
+    (hostIsIp && isPrivateIp(bareHost) ||
     /^localhost$/i.test(host) ||
     /\.localhost$/i.test(host) ||
     /\.local$/i.test(host) ||
@@ -90,9 +89,9 @@ export function classify(input, opts = {}) {
   return { kind: 'direct', url: withProto };
 }
 
-async function fetchText(url, timeoutMs = 9000) {
+async function fetchText(url, opts = {}) {
   // جلب محدود: وجهات عامة بس (وبعد كل redirect)، حد أقصى للحجم والوقت وعدد التحويلات.
-  return safeFetchText(url, { maxBytes: 512 * 1024, maxRedirects: 3, timeoutMs });
+  return safeFetchText(url, { maxBytes: 512 * 1024, maxRedirects: 3, timeoutMs: 9000, dns: opts.dns });
 }
 
 function pickVideoSrc(html) {
@@ -117,7 +116,7 @@ function pickTitle(html) {
   return '';
 }
 
-async function resolveTelegram(url, channel, post) {
+async function resolveTelegram(url, channel, post, opts = {}) {
   const tries = [
     `https://t.me/${channel}/${post}?embed=1&mode=tme`,
     `https://t.me/${channel}/${post}?embed=1`,
@@ -127,7 +126,7 @@ async function resolveTelegram(url, channel, post) {
   for (const t of tries) {
     let html = '';
     try {
-      const r = await fetchText(t);
+      const r = await fetchText(t, opts);
       html = r.text || '';
     } catch {
       continue;
@@ -181,7 +180,7 @@ export async function resolveSource(input, opts = {}) {
     const key = 'tg:' + c.channel + '/' + c.post;
     const hit = cache.get(key);
     if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
-    const value = await resolveTelegram(c.url, c.channel, c.post);
+    const value = await resolveTelegram(c.url, c.channel, c.post, opts);
     if (cache.size >= 500) {
       const oldest = [...cache.entries()].sort((a, b) => a[1].at - b[1].at)[0];
       if (oldest) cache.delete(oldest[0]);

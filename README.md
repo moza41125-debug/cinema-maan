@@ -7,34 +7,45 @@
 
 ```bash
 npm install
-npm start
-# افتح http://localhost:3000
+npm start          # نسخة Node — http://localhost:3000
+npx wrangler dev   # نسخة Cloudflare — http://localhost:8787
 ```
 
 ## النشر مجاناً (من غير كارت)
 
-### Render — الطريقة الأسهل
-1. ارفع المجلد ده على GitHub (ريبو public).
-2. render.com → New → Web Service → Deploy from a public Git repository → الصق لينك الريبو.
-3. الإعدادات: Environment = Node، Build = `npm install`، Start = `npm start`.
-4. الخطة: Free (مش محتاجة كارت).
+الاستضافة اللي مجرّبة وشغالة: **Cloudflare Workers + Durable Objects**. مجانية بالكامل
+من غير أي كارت، بتدي لينك HTTPS، والـWebSocket شغال فيها، ومابتنامش زي غيرها.
 
-الخطة المجانية بتنام بعد 15 دقيقة من غير زيارات، وأول حد يفتح اللينك بعد النوم
-بيستنى حوالي دقيقة. افتح اللينك قبل الميعاد بدقيقة وهو هيصحى.
+### الخطوات (مرة واحدة، من المتصفح)
+1. حساب كلاودفلير مجاني (إيميل + باسورد، مفيش كارت).
+2. Workers & Pages → Create → Workers → **Connect to Git** → اختار ريبو `cinema-maan`
+   → Deploy. كلاودفلير بتقرا `wrangler.jsonc` لوحدها.
+3. اللينك بيطلع زي `https://cinema-maan.<اسم-حسابك>.workers.dev`.
 
-### بدائل
-- **Deno Deploy** (مجاني، مابينامش، محتاج تحويل السيرفر لـ `Deno.serve`).
-- **Cloudflare Workers + Durable Objects** (مجاني، مابينامش، محتاج إعادة كتابة السيرفر).
+بعد كده أي push على `main` بينشر نسخة جديدة لوحده.
 
-### النشر بخطوة واحدة
-الريبو فيه `render.yaml`. لو رفعته على GitHub: Render → New → Blueprint → اختار الريبو
-→ هيقرا الملف ويظبط كل حاجة لوحده (Node 22، build، start، health check).
+### حدود الخطة المجانية
+- 100,000 طلب في اليوم، و10 مللي ثانية CPU للطلب (كود الغرفة خفيف جداً).
+- Durable Objects: 100,000 طلب/يوم و13,000 GB-ثانية/يوم (حوالي ٢٨ ساعة اتصال متواصل).
+- Workers Builds: 3,000 دقيقة بناء في الشهر.
+- WebSocket: مفيش حد أقصى للمدة طول ما فيه اتصال.
+
+### ليه مش الاستضافات التانية
+Render بقى بيطلب كارت حتى في الخطة المجانية. وده حال الباقي في ديسمبر ٢٠٢٦:
+Deno Deploy (هيتوقف أبريل ٢٠٢٧)، Koyeb (كارت، وخطة 29$ للمستخدمين الجدد)، Fly.io
+(كريدت أسبوع واحد بس من غير كارت)، Hugging Face Spaces (Docker Spaces بقت محتاجة خطة
+مدفوعة)، Vercel (مابتدعمش WebSocket)، Zeabur (المجاني لسيرفراتك إنت)، Northflank
+(محتاج وسيلة دفع).
+
+### مفاتيح TURN
+Worker → Settings → Variables and Secrets: ضيف `CLOUDFLARE_TURN_KEY_ID` و
+`CLOUDFLARE_TURN_API_TOKEN` كـ Secrets. من غيرهم المكالمة بتشتغل STUN بس.
 
 ## متغيرات البيئة
 
 | المتغير | إجباري | الوظيفة |
 |---|---|---|
-| `PORT` | لا | Render بيحطه لوحده. محلياً الافتراضي 3000. |
+| `PORT` | لا | لنسخة Node بس. محلياً الافتراضي 3000، وعلى Cloudflare مابيتستخدمش. |
 | `CLOUDFLARE_TURN_KEY_ID` | لا | مفتاح TURN من كلاودفلير (`uid`). لو موجود مع التوكن، السيرفر بيولّد credentials قصيرة الأجل لوحده. |
 | `CLOUDFLARE_TURN_API_TOKEN` | لا | سر المفتاح (`secret`). بيتخزن على السيرفر بس ومش بيوصل للمتصفح. |
 | `TURN_URL` | لا | سيرفر TURN تاني (coturn مثلاً)، مفصول بفاصلة. |
@@ -76,6 +87,10 @@ CGNAT محتاجة TURN. ملاحظة من التجربة: OpenRelay المجا�
   قصيرة الأجل بتتبعت على الـWebSocket للعضو بعد ما يدخل غرفة موجودة، ومش بتوصل لأي
   حد بيطلب `/api/ice` من برة.
 - **مدخلات**: اللينك أقصى ٢٠٤٨ حرف، ورسايل الشات والـWebSocket محدودة الحجم.
+- **على Cloudflare**: استعلام DNS مش متاح جوه Worker، فالبند اللي بيمنع أسماء الدومين
+  اللي بتحل على عنوان داخلي بيشتغل على نسخة Node بس. على كلاودفلير الحماية على مستوى
+  المنصة: الاتصال بالشبكات الداخلية ممنوع من الأساس، وفحص العناوين المكتوبة بالأرقام
+  (127.x، 10.x، 169.254.x …) شغال زي ما هو.
 
 ## المزايا
 
@@ -90,10 +105,13 @@ CGNAT محتاجة TURN. ملاحظة من التجربة: OpenRelay المجا�
 
 ## الملفات
 
-- `server.mjs` — سيرفر HTTP + WebSocket + Range للفيديو + `/api/resolve`.
+- `worker.mjs` — نسخة Cloudflare Workers + Durable Objects (اللي بتتنشر فعلاً).
+- `wrangler.jsonc` — إعدادات النشر على كلاودفلير.
+- `server.mjs` — نسخة Node للتشغيل المحلي: HTTP + WebSocket + Range + `/api/resolve`.
 - `core.mjs` — منطق الغرف والتزامن (مستقل عن أي runtime).
 - `resolve.mjs` — فك لينكات تليجرام / درايف / يوتيوب.
 - `safefetch.mjs` — الجلب الآمن من السيرفر (فحص العنوان + حدود الحجم/الوقت/الـredirects).
+  بيشتغل على Node وعلى Workers.
 - `public/` — الواجهة (HTML/CSS/JS بدون build).
 
 ## الحدود المعروفة

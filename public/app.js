@@ -94,6 +94,11 @@ function connect(create) {
   ws.onopen = () => {
     S.retry = 0;
     send({ t: 'join', code: S.code, name: S.me.name, create: !!create });
+    // نبضة كل ٣٠ ثانية: بتخلي الاتصال عايش ورا البروكسيات
+    if (S.hb) clearInterval(S.hb);
+    S.hb = setInterval(() => {
+      if (S.ws && S.ws.readyState === 1) send({ t: 'ping', at: Date.now() });
+    }, 30000);
   };
 
   ws.onmessage = (e) => {

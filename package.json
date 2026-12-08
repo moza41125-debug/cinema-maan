@@ -5,7 +5,15 @@
   "type": "module",
   "description": "سينما معاً — مشاهدة جماعية متزامنة مع شات ومكالمة",
   "main": "server.mjs",
-  "scripts": { "start": "node server.mjs" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "ws": "^8.18.0" }
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
 }
