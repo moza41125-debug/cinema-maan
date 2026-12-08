@@ -1,0 +1,12 @@
+{
+  "name": "سينما معاً",
+  "short_name": "سينما معاً",
+  "description": "مشاهدة جماعية متزامنة مع شات ومكالمة",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

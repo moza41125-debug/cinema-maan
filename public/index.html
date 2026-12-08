@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>سينما معاً</title>
+  <meta name="theme-color" content="#08090d" />
+  <meta name="description" content="اتفرج على فيلم مع أصحابك في نفس اللحظة: شات ومكالمة وتزامن كامل." />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ============ الشاشة الأولى ============ -->
+  <section class="screen home" id="screen-home">
+    <div class="home-glow"></div>
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34"><rect x="3" y="14" width="42" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M3 22h42" stroke="currentColor" stroke-width="2.6"/><path d="M9 14l6-8M21 14l6-8M33 14l6-8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="32" r="4" fill="currentColor"/></svg>
+      </div>
+      <h1 class="brand-name">سينما معاً</h1>
+      <p class="brand-sub">فيلم واحد… وكل أصحابك معاك في نفس اللحظة</p>
+    </header>
+
+    <div class="card home-card">
+      <label class="field">
+        <span class="field-label">اسمك</span>
+        <input id="input-name" class="input" type="text" maxlength="22" placeholder="اكتب اسمك" autocomplete="nickname" />
+      </label>
+
+      <button class="btn btn-primary" id="btn-create">
+        <span>اعمل غرفة جديدة</span>
+      </button>
+
+      <div class="or"><span>أو ادخل بكود</span></div>
+
+      <div class="join-row">
+        <input id="input-code" class="input code-input" type="text" maxlength="8" placeholder="ABC12" dir="ltr" inputmode="text" autocapitalize="characters" />
+        <button class="btn btn-ghost" id="btn-join">دخول</button>
+      </div>
+    </div>
+
+    <ul class="home-points">
+      <li><b>لينك واحد</b> للفيلم، وكلهم بيشوفوه متزامن</li>
+      <li>تليجرام، جوجل درايف، يوتيوب، أو أي لينك مباشر</li>
+      <li>شات ومكالمة صوت وفيديو وانتوا بتتفرجوا</li>
+    </ul>
+    <p class="home-foot">غرف خاصة: محدش يدخل غير اللي معاه اللينك</p>
+  </section>
+
+  <!-- ============ شاشة الغرفة ============ -->
+  <section class="screen room hidden" id="screen-room">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-back" aria-label="خروج من الغرفة">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="topbar-title">
+        <strong id="room-title">سينما معاً</strong>
+        <button class="code-chip" id="room-code" title="انسخ كود الغرفة">—</button>
+      </div>
+      <button class="icon-btn" id="btn-call-audio" aria-label="مكالمة صوت">
+        <svg viewBox="0 0 24 24" width="19" height="19"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 005.5 5.5l1.5-2 4 1.5v3c0 1.1-.9 2-2 2A16.5 16.5 0 014.5 5.5c0-1.1.9-2 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-call-video" aria-label="مكالمة فيديو">
+        <svg viewBox="0 0 24 24" width="19" height="19"><rect x="3" y="6.5" width="12" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 10.5l5-2.5v8l-5-2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-share" aria-label="شارك لينك الدعوة">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M8.6 13.4l6.8 3.4M15.4 7.2L8.6 10.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="5.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </header>
+
+    <div class="members" id="members"></div>
+
+    <div class="main-col">
+      <div class="stage" id="stage">
+        <div class="player-wrap" id="player-wrap">
+          <video id="video" playsinline webkit-playsinline preload="metadata"></video>
+          <div id="yt-host" class="yt-host"></div>
+
+          <div class="stage-empty" id="stage-empty">
+            <div class="stage-empty-icon">🎞️</div>
+            <p id="stage-empty-text">لسه مفيش فيلم في الغرفة</p>
+            <button class="btn btn-primary btn-sm" id="btn-add-film">حط لينك الفيلم</button>
+          </div>
+
+          <button class="tap-overlay hidden" id="tap-overlay"><span>دوس للتشغيل ▶</span></button>
+          <div class="stage-badge hidden" id="stage-badge"></div>
+          <div class="loader hidden" id="loader"><span></span><span></span><span></span></div>
+          <div class="qmenu hidden" id="quality-menu"></div>
+        </div>
+
+        <div class="stage-info">
+          <span class="film-title" id="film-title"></span>
+          <span class="call-state" id="call-state"></span>
+          <div class="stage-actions">
+            <button class="chip-btn hidden" id="btn-wait" title="الفيلم يستنى لحد ما الكل يبقى جاهز">استنى الكل</button>
+            <button class="chip-btn hidden" id="btn-same-file">عندي نفس الملف</button>
+            <button class="chip-btn hidden" id="btn-change-film">غيّر الفيلم</button>
+          </div>
+        </div>
+        <div class="controls" id="controls">
+          <button class="icon-btn play-btn" id="btn-play" aria-label="تشغيل">
+            <svg id="icon-play" viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+            <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="22" height="22"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+          </button>
+          <div class="seek-row">
+            <span class="time" id="time-now">0:00</span>
+            <input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" dir="ltr" />
+            <span class="time" id="time-total">0:00</span>
+          </div>
+          <div class="ctrl-right">
+            <button class="icon-btn hidden" id="btn-quality" aria-label="الجودة">HD</button>
+            <button class="icon-btn hidden" id="btn-cc" aria-label="الترجمة">CC</button>
+            <button class="icon-btn" id="btn-mute" aria-label="صوت الفيلم">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" fill="currentColor"/><path id="wave" d="M15.5 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-full" aria-label="ملء الشاشة">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="host-note hidden" id="host-note">المضيف هو اللي بيتحكم في التشغيل. انت متابع معاه.</div>
+      </div>
+    </div>
+
+    <button class="chat-fab" id="btn-chat-fab" aria-label="افتح الشات">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+      <span class="badge hidden" id="chat-badge">0</span>
+    </button>
+
+    <aside class="chat" id="chat">
+      <div class="chat-head">
+        <span class="chat-title">الشات</span>
+        <button class="icon-btn sm" id="btn-chat-close" aria-label="اقفل الشات">✕</button>
+      </div>
+      <div class="chat-list" id="chat-list"></div>
+      <form class="chat-form" id="chat-form">
+        <input id="chat-input" class="input" type="text" maxlength="500" placeholder="اكتب رسالة…" autocomplete="off" enterkeyhint="send" />
+        <button class="send-btn" type="submit" aria-label="ابعت">↑</button>
+      </form>
+    </aside>
+    <div class="chat-scrim hidden" id="chat-scrim"></div>
+
+    <div class="callwin hidden" id="callwin">
+      <div class="callwin-drag" id="callwin-drag">
+        <video id="call-remote" autoplay playsinline></video>
+        <video id="call-local" autoplay playsinline muted></video>
+        <div class="callwin-name" id="callwin-name"></div>
+      </div>
+      <div class="callwin-bar">
+        <button class="mini-btn" id="btn-mic" aria-label="المايك">🎙️</button>
+        <button class="mini-btn" id="btn-cam" aria-label="الكاميرا">📷</button>
+        <input class="vol" id="vol-call" type="range" min="0" max="100" value="100" dir="ltr" aria-label="صوت المكالمة" />
+        <button class="mini-btn end" id="btn-call-end" aria-label="إنهاء المكالمة">✕</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ شيت إضافة فيلم ============ -->
+<div class="sheet-wrap hidden" id="sheet-source">
+  <div class="scrim" data-close="1"></div>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title">حط الفيلم</h2>
+    <p class="sheet-sub">الصق لينك الفيلم وهنجيبه ونشغّله على طول</p>
+    <textarea id="input-url" class="input textarea" rows="2" dir="ltr" placeholder="https://t.me/channel/123  أو  https://drive.google.com/file/d/…"></textarea>
+    <div class="sheet-row">
+      <button class="btn btn-ghost btn-sm" id="btn-paste">لصق من الحافظة</button>
+      <button class="btn btn-primary btn-sm" id="btn-load">شغّل</button>
+    </div>
+    <div class="sheet-msg hidden" id="sheet-msg"></div>
+    <div class="sheet-sep"><span>أو</span></div>
+    <div class="sheet-row">
+      <label class="btn btn-ghost btn-sm file-btn">
+        <input type="file" id="input-file" accept="video/*" hidden />
+        <span>ملف فيلم من جهازك</span>
+      </label>
+      <label class="btn btn-ghost btn-sm file-btn">
+        <input type="file" id="input-subs" accept=".srt,.vtt,text/vtt,text/plain" hidden />
+        <span>ملف ترجمة</span>
+      </label>
+    </div>
+    <p class="sheet-hint">
+      بيدعم: بوستات تليجرام من قنوات عامة، جوجل درايف (مشارك للكل)، يوتيوب، وأي لينك مباشر mp4 / m3u8.
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
